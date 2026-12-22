@@ -1,0 +1,20 @@
+# Python & environments
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+temp/
+tmp/
+.tmp/
+
+# Secrets
+.env
+
+# Large data & cached warehouse extracts
+data/*.csv
+data/raw/*.csv
+data/processed/
+*.parquet
+
+# Outputs / models (keep reports if desired)
+models/

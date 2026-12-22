@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO Page Failure &amp; Refresh Priority Classifier — Naveen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --text: #1F2421;
+      --muted: #5C635E;
+      --border: #E5E0D8;
+      --accent: #C25E3E;
+      --accent-soft: #F7EAE5;
+      --serif: 'Source Serif 4', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--serif);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 28px;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.2;
+      margin: 0 0 12px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 19px;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .meta-row a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+    .meta-row a:hover { border-bottom-color: var(--accent); }
+
+    section {
+      margin-bottom: 44px;
+    }
+
+    h2 {
+      font-size: 24px;
+      margin: 0 0 14px;
+      font-weight: 600;
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+    }
+
+    h3 {
+      font-size: 18px;
+      margin: 22px 0 8px;
+      font-weight: 600;
+    }
+
+    p { margin: 0 0 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: #CFC7BB; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .kpi-label {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--sans);
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    .kpi-note {
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .flow-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .flow-step .step-num {
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .flow-step .step-title {
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .flow-step p {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 820px) {
+      .charts-two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+    }
+
+    .chart-title {
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .chart-desc {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 280px;
+      width: 100%;
+    }
+
+    figure {
+      margin: 20px 0 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    figcaption {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--sans);
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #F6F3EE;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: var(--text); }
+
+    tr:hover td { background: #FCFBF9; }
+
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      width: 280px;
+      max-width: 100%;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .badge-high { background: var(--accent-soft); color: var(--accent); }
+    .badge-watch { background: #FEF3C7; color: #92400E; }
+    .badge-low { background: #E8F3EE; color: #166534; }
+
+    .table-scroll { overflow-x: auto; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: #F2EEE8;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: #F2EEE8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">SEO Recommendation Model &middot; Capstone Paper</div>
+      <h1>Predicting SEO Page Decay &amp; Prioritizing Content Refreshes</h1>
+      <p class="subtitle">
+        A client-grouped LightGBM classifier trained on DuckDB warehouse aggregates to help SEO analysts decide which decaying pages to audit and refresh first.
+      </p>
+      <div class="meta-row">
+        <span><strong>Author:</strong> Naveen Kumar</span>
+        <span><strong>Date:</strong> December 22, 2026</span>
+        <span><strong>Repository:</strong> <a href="https://github.com/naveenkumar200628/SEO_Recovery" id="repo-link" target="_blank">https://github.com/naveenkumar200628/SEO_Recovery</a></span>
+        <span><strong>Dataset:</strong> FlyRank/internship-warehouse (DuckDB)</span>
+      </div>
+    </header>
+
+    <section id="problem">
+      <h2>1. The SEO Problem</h2>
+      <p>
+        Search-optimized pages often lose organic visibility gradually before teams notice. Out of tens of thousands of published articles, an SEO analyst has limited weekly hours and needs to answer one practical question: <strong>which active pages are most likely to drop significantly next month, and which ones should we refresh first?</strong>
+      </p>
+      <p>
+        Fixed threshold rules (such as flagging any page down 20%) struggle with low-volume noise, miss non-linear ranking-tier fragility, and cannot combine early-warning velocity with content age. This model frames the task at the <code>(client_hash_id, content_hash_id)</code> grain, outputting both a decay probability <code>P(fail_next_30d)</code> and <code>expected_imp_at_risk</code>.
+      </p>
+    </section>
+
+    <section id="how-it-works">
+      <h2>2. How It Works (Pipeline &amp; Data Safety)</h2>
+      <p>
+        To process ~78.8M daily warehouse rows without exhausting laptop RAM, all filtering and windowing runs in <strong>DuckDB</strong> over remote Parquet partitions (<code>2026-04</code> to <code>2026-06</code>). Daily duplicates are removed, features are strictly confined to <code>2026-04-02..2026-05-31</code>, and the observed target <code>y_fail = 1</code> (a <strong>&ge;30% drop</strong> in June impressions) is measured strictly in <code>2026-06-01..2026-06-30</code>. Overlapping 90-day query tables and post-cutoff dates are excluded.
+      </p>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="step-num">Step 1 &middot; Input</div>
+          <div class="step-title">DuckDB Warehouse</div>
+          <p>Stream 3 monthly partitions for 35 eligible GSC clients; deduplicate daily page rows.</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">Step 2 &middot; Processing</div>
+          <div class="step-title">Non-Overlapping Windows</div>
+          <p>Aggregate 76,297 active pages (&ge;100 prior impressions) with explicit <code>has_*</code> flags.</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">Step 3 &middot; Model</div>
+          <div class="step-title">LightGBM + Grouped CV</div>
+          <p>Validate out-of-fold on unseen clients via 5-fold <code>StratifiedGroupKFold</code>.</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">Step 4 &middot; Output</div>
+          <div class="step-title">Refresh Queue</div>
+          <p>Rank pages by <code>P(fail)</code> &times; prior impressions with plain-English <code>top_drivers</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="results">
+      <h2>3. Key Results</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Pages Evaluated</div>
+          <div class="kpi-value">76,297</div>
+          <div class="kpi-note">Across 35 eligible GSC clients</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">OOF ROC-AUC (LightGBM)</div>
+          <div class="kpi-value">0.7521</div>
+          <div class="kpi-note">Beats Rule Baseline (0.6869)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Top-50 Precision@K</div>
+          <div class="kpi-value">98.0%</div>
+          <div class="kpi-note">49 of top 50 actually declined &ge;30%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Observed Base Fail Rate</div>
+          <div class="kpi-value">52.21%</div>
+          <div class="kpi-note">June 2026 (&ge;30% impression drop)</div>
+        </div>
+      </div>
+
+      <h3>Model Comparison (5-Fold Client-Grouped Out-of-Fold)</h3>
+      <div class="card table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>ROC-AUC</th>
+              <th>PR-AUC</th>
+              <th>Accuracy</th>
+              <th>Brier</th>
+              <th>P@50</th>
+              <th>P@200</th>
+              <th>P@500</th>
+              <th>P@1000</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Dummy (Majority)</td><td>0.4582</td><td>0.5023</td><td>0.4688</td><td>0.5312</td><td>0.320</td><td>0.305</td><td>0.284</td><td>0.287</td></tr>
+            <tr><td>Rule Baseline (Frozen)</td><td>0.6869</td><td>0.6878</td><td>0.6160</td><td>0.2454</td><td>0.700</td><td>0.725</td><td>0.772</td><td>0.776</td></tr>
+            <tr><td>Logistic Regression</td><td>0.7071</td><td>0.7157</td><td>0.6468</td><td>0.2243</td><td>0.780</td><td>0.890</td><td>0.916</td><td>0.912</td></tr>
+            <tr><td>Random Forest</td><td>0.7400</td><td>0.7388</td><td>0.6735</td><td>0.2085</td><td>0.940</td><td>0.930</td><td>0.888</td><td>0.877</td></tr>
+            <tr><td><strong>LightGBM</strong></td><td><strong>0.7521</strong></td><td><strong>0.7574</strong></td><td><strong>0.6854</strong></td><td><strong>0.2057</strong></td><td><strong>0.980</strong></td><td><strong>0.955</strong></td><td><strong>0.952</strong></td><td><strong>0.942</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="visuals">
+      <h2>4. Visuals &amp; Model Figures</h2>
+      <div class="charts-grid">
+        <div class="card">
+          <div class="chart-title">Top 10 Pages by Expected Impressions at Risk</div>
+          <div class="chart-desc">High-traffic pages ranked by <code>P(fail) &times; imp_prior_30d</code> so analysts protect the largest organic visibility first.</div>
+          <div class="chart-wrap"><canvas id="topPagesChart"></canvas></div>
+        </div>
+
+        <div class="charts-two">
+          <div class="card">
+            <div class="chart-title">Priority Tier Spread (Top 25 Impact Queue)</div>
+            <div class="chart-desc">Distribution of urgent refresh audits (<code>P &ge; 0.65</code>), watchlist pages, and low-risk holds.</div>
+            <div class="chart-wrap"><canvas id="tierChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="chart-title">Late-May Run-Rate vs. Predicted Fail Probability</div>
+            <div class="chart-desc">Pages cooling below their 30-day average (<code>&lt; 0.8x</code>) receive sharply higher decay risk scores.</div>
+            <div class="chart-wrap"><canvas id="scatterChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <figure>
+        <img src="./assets/signal_audit_summary.png" alt="Signal Audit Summary Chart" />
+        <figcaption><strong>Signal Audit:</strong> June fail rate rises from 25.1% (warming pages) to 75.1% (cooling fast), with <code>late_vs_prior_runrate</code> showing the strongest Spearman correlation (<code>-0.3568</code>).</figcaption>
+      </figure>
+
+      <figure>
+        <img src="./assets/model_comparison.png" alt="Model Comparison and Precision@K Chart" />
+        <figcaption><strong>Model Comparison:</strong> LightGBM outperforms the frozen rule baseline, Logistic Regression, and Random Forest across both ROC-AUC and analyst queue Precision@K.</figcaption>
+      </figure>
+    </section>
+
+    <section id="recommendations">
+      <h2>5. Recommendations Queue (Top 25 by Impact)</h2>
+      <p>Search or click any column header to sort the out-of-fold analyst priority queue.</p>
+      <div class="card">
+        <div class="table-controls">
+          <input type="text" id="tableSearch" class="search-input" placeholder="Search by page ID, issue, or priority..." />
+          <span id="rowCount" style="font-family: var(--sans); font-size: 13px; color: var(--muted);"></span>
+        </div>
+        <div class="table-scroll">
+          <table id="queueTable">
+            <thead>
+              <tr>
+                <th data-key="id">Page ID</th>
+                <th data-key="issue">Issue / Top Drivers</th>
+                <th data-key="rec">Recommendation</th>
+                <th data-key="p_fail">Fail Prob</th>
+                <th data-key="risk_imp">Imp. at Risk</th>
+                <th data-key="tier">Priority</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="limitations">
+      <h2>6. Limitations, Leakage Audit &amp; Next Steps</h2>
+      <div class="card">
+        <p><strong>Leakage &amp; Generalization Audit:</strong> Deliberately injecting a target-window feature pushed ROC-AUC to <code>1.0000</code>, while dropping snapshot keyword/backlink fields yielded <code>0.7542</code> (proving no reliance on export-date metadata). Random 5-fold CV scored <code>0.8423</code> vs. <code>0.7521</code> on unseen clients (a <code>+0.0901</code> memorization gap), confirming why client-grouped CV is essential. Tighter regularization + <code>1/sqrt(n)</code> client weights reduced the Train–Val gap from <code>+0.1187</code> to <code>+0.0742</code>.</p>
+        <p><strong>Limitations:</strong> Validated on one target month (<code>2026-06</code>, 52.21% base fail rate) for active pages (<code>&ge;100</code> prior impressions, age &ge; 59d). Predictions are <em>observed / directional / decision-support</em> and do not measure causal refresh ROI.</p>
+        <p style="margin-bottom:0;"><strong>Next Steps:</strong> Complete multi-month temporal validation across cached <code>2026-04</code> (38.50% fail rate) and <code>2026-05</code> (41.86% fail rate) cohorts, and deploy as a weekly human-in-the-loop shadow queue.</p>
+      </div>
+      <h3>Reproducibility</h3>
+      <pre>.\venv\Scripts\python.exe -u src\03_extract_features.py
+.\venv\Scripts\python.exe src\04_signal_audit.py
+.\venv\Scripts\python.exe -u src\05_train_and_evaluate.py
+.\venv\Scripts\python.exe src\06_predict_priority_queue.py --top-k 200</pre>
+    </section>
+  </div>
+
+  <script>
+    const QUEUE_DATA = [{"id": "content_65c75874a23fca87", "type": "keyword article", "imp": 191252, "runrate": 0.56, "p_fail": 0.947, "risk_imp": 181116, "issue": "late7d_runrate=0.56x", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_39e19a3ec2d95f9d", "type": "keyword article", "imp": 178306, "runrate": 0.47, "p_fail": 0.938, "risk_imp": 167195, "issue": "late7d_runrate=0.47x; avg_pos=10.1", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_77276ad7a26f4905", "type": "keyword article", "imp": 169890, "runrate": 0.58, "p_fail": 0.9, "risk_imp": 152921, "issue": "late7d_runrate=0.58x; pos_slip=+2.9; age=528d; 30d_momentum=-25%", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_e7b5dd4dff461ad2", "type": "keyword article", "imp": 218715, "runrate": 0.72, "p_fail": 0.699, "risk_imp": 152863, "issue": "late7d_runrate=0.72x; pos_slip=+1.5; age=404d", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_eadb33b5df496f4a", "type": "keyword article", "imp": 585502, "runrate": 0.91, "p_fail": 0.242, "risk_imp": 141712, "issue": "age=436d; 30d_momentum=-25%", "rec": "Hold / Low Priority", "tier": "Low Risk"}, {"id": "content_e8a52cf3d5988c07", "type": "keyword article", "imp": 196571, "runrate": 0.82, "p_fail": 0.684, "risk_imp": 134371, "issue": "cooling_runrate=0.82x; avg_pos=10.1; age=291d", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_9648c4d1595a0794", "type": "keyword article", "imp": 213610, "runrate": 0.79, "p_fail": 0.586, "risk_imp": 125265, "issue": "cooling_runrate=0.79x; age=271d", "rec": "Monitor & Schedule", "tier": "Watch"}, {"id": "content_661a7734f691bef5", "type": "keyword article", "imp": 183954, "runrate": 1.44, "p_fail": 0.618, "risk_imp": 113632, "issue": "avg_pos=19.6", "rec": "Monitor & Schedule", "tier": "Watch"}, {"id": "content_c1f764a2f362d1c3", "type": "keyword article", "imp": 117862, "runrate": 0.52, "p_fail": 0.91, "risk_imp": 107207, "issue": "late7d_runrate=0.52x", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_33d31496fca9665e", "type": "keyword article", "imp": 230512, "runrate": 1.24, "p_fail": 0.453, "risk_imp": 104402, "issue": "age=248d", "rec": "Monitor & Schedule", "tier": "Watch"}, {"id": "content_93a9b8328d4fd032", "type": "keyword article", "imp": 136747, "runrate": 1.07, "p_fail": 0.748, "risk_imp": 102281, "issue": "avg_pos=22.2", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_519512944d7c341c", "type": "keyword article", "imp": 129374, "runrate": 0.87, "p_fail": 0.753, "risk_imp": 97356, "issue": "cooling_runrate=0.87x; age=304d", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_ef7013c86d07aa99", "type": "keyword article", "imp": 165198, "runrate": 0.98, "p_fail": 0.576, "risk_imp": 95229, "issue": "multi_signal_risk", "rec": "Monitor & Schedule", "tier": "Watch"}, {"id": "content_f33ad8a343180e8b", "type": "keyword article", "imp": 140919, "runrate": 1.0, "p_fail": 0.674, "risk_imp": 94916, "issue": "multi_signal_risk", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_e578ac84778da489", "type": "keyword article", "imp": 131976, "runrate": 0.82, "p_fail": 0.687, "risk_imp": 90682, "issue": "cooling_runrate=0.82x", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_e9f2d0579387d3c3", "type": "keyword article", "imp": 116851, "runrate": 0.98, "p_fail": 0.745, "risk_imp": 87101, "issue": "multi_signal_risk", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_11bf4c33adea7bdc", "type": "keyword article", "imp": 87854, "runrate": 0.06, "p_fail": 0.944, "risk_imp": 82945, "issue": "late7d_runrate=0.06x; pos_slip=+3.0; 30d_momentum=-37%", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_e7712e5a63defb65", "type": "keyword article", "imp": 91214, "runrate": 0.7, "p_fail": 0.909, "risk_imp": 82940, "issue": "late7d_runrate=0.70x; age=248d", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_95ff62babbfac9c7", "type": "keyword article", "imp": 100122, "runrate": 0.98, "p_fail": 0.81, "risk_imp": 81095, "issue": "age=304d; 30d_momentum=-21%", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_f60372c9d20fc1ac", "type": "keyword article", "imp": 88521, "runrate": 0.54, "p_fail": 0.914, "risk_imp": 80888, "issue": "late7d_runrate=0.54x", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_bddfdd871aa09fbe", "type": "keyword article", "imp": 112236, "runrate": 1.57, "p_fail": 0.702, "risk_imp": 78802, "issue": "pos_slip=+1.3", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_36e53e9c707674fc", "type": "keyword article", "imp": 148326, "runrate": 1.06, "p_fail": 0.524, "risk_imp": 77778, "issue": "avg_pos=23.5; age=290d", "rec": "Monitor & Schedule", "tier": "Watch"}, {"id": "content_86c96002dd5c69aa", "type": "keyword article", "imp": 79649, "runrate": 0.43, "p_fail": 0.97, "risk_imp": 77231, "issue": "late7d_runrate=0.43x; pos_slip=+20.5; avg_pos=21.2; age=207d", "rec": "Urgent Refresh Audit", "tier": "High Risk"}, {"id": "content_7172a7fad43f0998", "type": "keyword article", "imp": 158331, "runrate": 0.99, "p_fail": 0.481, "risk_imp": 76176, "issue": "multi_signal_risk", "rec": "Monitor & Schedule", "tier": "Watch"}, {"id": "content_fd2117c2c6790e4b", "type": "keyword article", "imp": 116296, "runrate": 0.73, "p_fail": 0.651, "risk_imp": 75743, "issue": "late7d_runrate=0.73x; pos_slip=+1.2; age=471d", "rec": "Urgent Refresh Audit", "tier": "High Risk"}];
+
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = "#5C635E";
+
+    // 1. Bar chart: Top 10 pages by expected impressions at risk
+    const top10 = QUEUE_DATA.slice(0, 10);
+    new Chart(document.getElementById("topPagesChart"), {
+      type: "bar",
+      data: {
+        labels: top10.map(d => d.id.slice(0, 16) + "..."),
+        datasets: [{
+          label: "Expected Impressions at Risk",
+          data: top10.map(d => d.risk_imp),
+          backgroundColor: "#C25E3E",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { title: { display: true, text: "Expected Impressions at Risk" }, grid: { color: "#EFECE6" } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+
+    // 2. Priority tier spread
+    const tierCounts = { "High Risk": 0, "Watch": 0, "Low Risk": 0 };
+    QUEUE_DATA.forEach(d => tierCounts[d.tier]++);
+    new Chart(document.getElementById("tierChart"), {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(tierCounts),
+        datasets: [{
+          data: Object.values(tierCounts),
+          backgroundColor: ["#C25E3E", "#D9A05B", "#6B8F71"],
+          borderWidth: 1,
+          borderColor: "#FFFFFF"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } }
+      }
+    });
+
+    // 3. Scatter plot: late_vs_prior_runrate vs p_fail
+    new Chart(document.getElementById("scatterChart"), {
+      type: "scatter",
+      data: {
+        datasets: [{
+          label: "Queued Pages",
+          data: QUEUE_DATA.map(d => ({ x: d.runrate, y: d.p_fail })),
+          backgroundColor: "#C25E3E",
+          pointRadius: 5,
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { title: { display: true, text: "Late-May 7d Run-Rate (x)" }, grid: { color: "#EFECE6" } },
+          y: { title: { display: true, text: "Predicted Fail Prob" }, min: 0, max: 1, grid: { color: "#EFECE6" } }
+        }
+      }
+    });
+
+    // 4. Searchable & sortable recommendations table
+    let sortKey = "risk_imp";
+    let sortAsc = false;
+    const tbody = document.querySelector("#queueTable tbody");
+    const searchInput = document.getElementById("tableSearch");
+    const rowCount = document.getElementById("rowCount");
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = QUEUE_DATA.filter(d =>
+        d.id.toLowerCase().includes(q) ||
+        d.issue.toLowerCase().includes(q) ||
+        d.rec.toLowerCase().includes(q) ||
+        d.tier.toLowerCase().includes(q)
+      ).sort((a, b) => {
+        const av = a[sortKey], bv = b[sortKey];
+        if (typeof av === "number") return sortAsc ? av - bv : bv - av;
+        return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+      });
+
+      rowCount.textContent = `Showing ${filtered.length} of ${QUEUE_DATA.length} pages`;
+      tbody.innerHTML = filtered.map(d => {
+        const badgeCls = d.tier === "High Risk" ? "badge-high" : (d.tier === "Watch" ? "badge-watch" : "badge-low");
+        return `<tr>
+          <td><code>${d.id}</code></td>
+          <td>${d.issue}</td>
+          <td>${d.rec}</td>
+          <td>${(d.p_fail * 100).toFixed(1)}%</td>
+          <td>${d.risk_imp.toLocaleString()}</td>
+          <td><span class="badge ${badgeCls}">${d.tier}</span></td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll("#queueTable th").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.key;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = false; }
+        renderTable();
+      });
+    });
+
+    searchInput.addEventListener("input", renderTable);
+    renderTable();
+  </script>
+</body>
+</html>
